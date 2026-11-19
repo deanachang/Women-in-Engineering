@@ -1,6 +1,8 @@
 import { useParams, Link } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
 import SignUpBox from '../components/SignUpBox.jsx'
+import Gallery from '../components/Gallery.jsx'
+import { getImages } from '../lib/images.js'
 
 // Full page for one activity: /activities/<activity id>
 // Shows the long "details" text and, if a form with the same id is open, the sign-up form.
@@ -27,8 +29,7 @@ export default function ActivityDetail() {
   const d = new Date(activity.date)
   const valid = !isNaN(d)
 
-  // All images from the image cell (separated by |)
-  const images = (activity.image || '').split('|').map((s) => s.trim()).filter(Boolean)
+  const images = getImages(activity)
 
   return (
     <div className="container page">
@@ -55,12 +56,7 @@ export default function ActivityDetail() {
             )}
           </dl>
 
-          {images[0] && <img className="detail-image" src={images[0]} alt="" />}
-          {images.length > 1 && (
-            <div className="gallery">
-              {images.slice(1).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}
-            </div>
-          )}
+          <Gallery images={images} />
 
           <div className="detail-text">
             {activity.details || activity.description}

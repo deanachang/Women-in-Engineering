@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { getCover } from '../lib/images.js'
 
 // One activity as a card. The whole title links to the activity's own page.
 export default function ActivityCard({ activity, signupId }) {
@@ -6,14 +7,13 @@ export default function ActivityCard({ activity, signupId }) {
   const valid = !isNaN(d)
   const href = `/activities/${activity.id}`
 
-  // The image cell can hold several links separated by |. The card only shows the first one.
-  const images = (activity.image || '').split('|').map((s) => s.trim()).filter(Boolean)
+  const cover = getCover(activity)
 
   return (
     <li className="card">
       <div className="card-media">
-        {images[0]
-          ? <img src={images[0]} alt="" loading="lazy" />
+        {cover
+          ? <img src={cover} alt="" loading="lazy" />
           : <div className="card-placeholder" aria-hidden="true" />}
         <div className="date-tile" aria-hidden="true">
           <span className="day">{valid ? d.getDate() : '–'}</span>
