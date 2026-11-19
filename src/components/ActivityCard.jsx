@@ -6,11 +6,14 @@ export default function ActivityCard({ activity, signupId }) {
   const valid = !isNaN(d)
   const href = `/activities/${activity.id}`
 
+  // The image cell can hold several links separated by |. The card only shows the first one.
+  const images = (activity.image || '').split('|').map((s) => s.trim()).filter(Boolean)
+
   return (
     <li className="card">
       <div className="card-media">
-        {activity.image
-          ? <img src={activity.image} alt="" loading="lazy" />
+        {images[0]
+          ? <img src={images[0]} alt="" loading="lazy" />
           : <div className="card-placeholder" aria-hidden="true" />}
         <div className="date-tile" aria-hidden="true">
           <span className="day">{valid ? d.getDate() : '–'}</span>

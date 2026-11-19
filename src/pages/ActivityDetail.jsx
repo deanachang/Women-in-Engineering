@@ -27,6 +27,9 @@ export default function ActivityDetail() {
   const d = new Date(activity.date)
   const valid = !isNaN(d)
 
+  // All images from the image cell (separated by |)
+  const images = (activity.image || '').split('|').map((s) => s.trim()).filter(Boolean)
+
   return (
     <div className="container page">
       <Link to="/activities" className="back">All activities</Link>
@@ -52,7 +55,12 @@ export default function ActivityDetail() {
             )}
           </dl>
 
-          {activity.image && <img className="detail-image" src={activity.image} alt="" />}
+          {images[0] && <img className="detail-image" src={images[0]} alt="" />}
+          {images.length > 1 && (
+            <div className="gallery">
+              {images.slice(1).map((src) => <img key={src} src={src} alt="" loading="lazy" />)}
+            </div>
+          )}
 
           <div className="detail-text">
             {activity.details || activity.description}

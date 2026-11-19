@@ -11,12 +11,17 @@ export default function SignUpForm() {
     <div className="container page">
       {loading && <p className="muted">Loading form…</p>}
       {error && <p className="form-error">This form couldn't load. Refresh the page to try again.</p>}
-      {data && <Content form={data.forms.find((f) => f.id === formId)} />}
+      {data && (
+        <Content
+          form={data.forms.find((f) => f.id === formId)}
+          activity={data.activities.find((a) => a.id === formId)}
+        />
+      )}
     </div>
   )
 }
 
-function Content({ form }) {
+function Content({ form, activity }) {
   if (!form || !form.open) {
     return (
       <div className="empty">
@@ -26,12 +31,16 @@ function Content({ form }) {
     )
   }
 
+  // Use the form's own description if filled in, otherwise the activity's
+  const description = form.description || activity?.description
+
   return (
     <div className="form-layout">
       <div>
         <Link to="/signup" className="back">All sign-ups</Link>
         <h1>{form.title}</h1>
-        <p className="muted">{form.description}</p>
+        {description && <p className="muted detail-text">{description}</p>}
+        {activity && <Link to={`/activities/${activity.id}`}>More about this activity</Link>}
       </div>
       <SignUpBox form={form} />
     </div>
