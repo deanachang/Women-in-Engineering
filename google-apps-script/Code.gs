@@ -1,41 +1,27 @@
-/**
- * Women in Engineering TU/e — Google Sheets backend
- *
- * Paste this into Extensions → Apps Script of your CONTENT spreadsheet.
- *
- * CONTENT spreadsheet (you edit this) needs these tabs with these headers in row 1:
- *   Activities: id | title | category | date | time | location | description | image
- *   Board:      id | name | role | bio | photo
- *   Partners:   name | logo | url            (optional; leave empty to hide the section)
- *   Forms:      id | title | description | open | fields
- *
- *   "date"  → write as 2026-11-20 (year-month-day)
- *   "image" / "photo" / "logo" → a direct link to an image
- *   Give an activity and its form the same id to show a "Sign up" button on the activity.
- *
- *   "open"   → TRUE or FALSE (checkbox works)
- *   "fields" → comma-separated list. Add * for required, :type for input type.
- *              Example: Name*, Email*:email, Study programme, Dietary requirements:textarea
- *
- * RESPONSES spreadsheet (sign-ups land here): a separate, empty spreadsheet.
- * Each form gets its own tab automatically, named after the form id.
- */
-
 const RESPONSES_SHEET_ID = '1kQhhjey2T16EGpjw1VSxUqpLYxQAPTdd64dE3ha4pw0';
 
-// GET → returns all site content as JSON
 function doGet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let responses = null;
   const data = {
     activities: readTab(ss, 'Activities'),
     board: readTab(ss, 'Board'),
     partners: readTab(ss, 'Partners'),
     forms: readTab(ss, 'Forms').map(function (f) {
+      const max = parseMax(f.max);
+      let count = 0;
+      if (max !== null) {
+        if (!responses) responses = SpreadsheetApp.openById(RESPONSES_SHEET_ID);
+        count = countSignups(responses, f.id);
+      }
+      const full = max !== null && count >= max;
       return {
         id: f.id,
         title: f.title,
         description: f.description,
-        open: String(f.open).toUpperCase() === 'TRUE',
+        open: String(f.open).toUpperCase() === 'TRUE' && !full,
+        full: full,
+        spotsLeft: max === null ? null : Math.max(max - count, 0),
         fields: parseFields(f.fields),
       };
     }),
@@ -43,7 +29,6 @@ function doGet() {
   return json(data);
 }
 
-// POST → appends one sign-up to the Responses spreadsheet
 function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -55,17 +40,21 @@ function doPost(e) {
     const form = readTab(SpreadsheetApp.getActiveSpreadsheet(), 'Forms')
       .find(function (f) { return f.id === formId; });
     if (!form) return json({ ok: false, error: 'Unknown form' });
-    if (String(form.open).toUpperCase() !== 'TRUE') return json({ ok: false, error: 'Form is closed' });
+    if (String(form.open).toUpperCase() !== 'TRUE') return json({ ok: false, error: 'This sign-up has closed.' });
+
+    const responses = SpreadsheetApp.openById(RESPONSES_SHEET_ID);
+    const max = parseMax(form.max);
+    if (max !== null && countSignups(responses, formId) >= max) {
+      return json({ ok: false, error: 'Sorry, this sign-up is full.' });
+    }
 
     const fields = parseFields(form.fields);
-    const responses = SpreadsheetApp.openById(RESPONSES_SHEET_ID);
     let sheet = responses.getSheetByName(formId);
     if (!sheet) {
       sheet = responses.insertSheet(formId);
       sheet.appendRow(['Timestamp'].concat(fields.map(function (f) { return f.name; })));
     }
 
-    // Match columns by header, so you can reorder columns in the sheet safely
     const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
     const row = headers.map(function (h) {
       return h === 'Timestamp' ? new Date() : (values[h] !== undefined ? String(values[h]) : '');
@@ -79,7 +68,20 @@ function doPost(e) {
   }
 }
 
-// ---------- helpers ----------
+function parseMax(value) {
+  const n = parseInt(String(value || '').trim(), 10);
+  return isNaN(n) || n <= 0 ? null : n;
+}
+
+function countSignups(responses, formId) {
+  const sheet = responses.getSheetByName(String(formId));
+  if (!sheet || sheet.getLastRow() < 2) return 0;
+  return sheet
+    .getRange(2, 1, sheet.getLastRow() - 1, Math.max(sheet.getLastColumn(), 1))
+    .getDisplayValues()
+    .filter(function (r) { return r.join('').trim() !== ''; })
+    .length;
+}
 
 function readTab(ss, name) {
   const sheet = ss.getSheetByName(name);
@@ -101,12 +103,19 @@ function parseFields(str) {
     .map(function (s) { return s.trim(); })
     .filter(Boolean)
     .map(function (s) {
-      const parts = s.split(':');
-      let name = parts[0].trim();
-      const type = (parts[1] || 'text').trim();
+      const colon = s.indexOf(':');
+      let name = (colon === -1 ? s : s.slice(0, colon)).trim();
+      let type = (colon === -1 ? 'text' : s.slice(colon + 1)).trim();
       const required = name.endsWith('*');
       if (required) name = name.slice(0, -1).trim();
-      return { name: name, type: type, required: required };
+
+      let options = [];
+      const m = type.match(/^(radio|select)\((.*)\)$/);
+      if (m) {
+        type = m[1];
+        options = m[2].split('|').map(function (o) { return o.trim(); }).filter(Boolean);
+      }
+      return { name: name, type: type, required: required, options: options };
     });
 }
 

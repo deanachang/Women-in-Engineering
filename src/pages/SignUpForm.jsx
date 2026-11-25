@@ -2,7 +2,6 @@ import { useParams, Link } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
 import SignUpBox from '../components/SignUpBox.jsx'
 
-// Stand-alone page for one sign-up form: /signup/<form id>
 export default function SignUpForm() {
   const { formId } = useParams()
   const { data, loading, error } = useContent()
@@ -23,15 +22,18 @@ export default function SignUpForm() {
 
 function Content({ form, activity }) {
   if (!form || !form.open) {
+    let message = "This sign-up doesn't exist."
+    if (form?.full) message = 'Sorry, this sign-up is full.'
+    else if (form) message = 'This sign-up has closed.'
+
     return (
       <div className="empty">
-        <p>{form ? 'This sign-up has closed.' : "This sign-up doesn't exist."}</p>
+        <p>{message}</p>
         <Link to="/signup" className="btn btn-ghost">See open sign-ups</Link>
       </div>
     )
   }
 
-  // Use the form's own description if filled in, otherwise the activity's
   const description = form.description || activity?.description
 
   return (
@@ -40,6 +42,11 @@ function Content({ form, activity }) {
         <Link to="/signup" className="back">All sign-ups</Link>
         <h1>{form.title}</h1>
         {description && <p className="muted detail-text">{description}</p>}
+        {form.spotsLeft !== null && form.spotsLeft !== undefined && (
+          <p className="muted">
+            {form.spotsLeft} {form.spotsLeft === 1 ? 'spot' : 'spots'} left
+          </p>
+        )}
         {activity && <Link to={`/activities/${activity.id}`}>More about this activity</Link>}
       </div>
       <SignUpBox form={form} />
