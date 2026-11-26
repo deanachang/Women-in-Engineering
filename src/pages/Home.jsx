@@ -5,7 +5,7 @@ import { findForm } from '../lib/forms.js'
 import ActivityCard from '../components/ActivityCard.jsx'
 
 export default function Home() {
-  const { data } = useContent()
+  const { data, loading, error } = useContent()
   const upcoming = splitActivities(data?.activities ?? []).upcoming.slice(0, 3)
   const partners = data?.partners ?? []
 
@@ -27,7 +27,9 @@ export default function Home() {
             <h2>Upcoming activities</h2>
             <Link to="/activities">All activities</Link>
           </div>
-          {upcoming.length > 0 ? (
+          {loading && <p className="muted">Loading activities…</p>}
+          {error && <p className="form-error">Activities couldn't load. Refresh the page to try again.</p>}
+          {data && (upcoming.length > 0 ? (
             <ul className="card-grid">
               {upcoming.map((a) => (
                 <ActivityCard key={a.id} activity={a} form={findForm(data, a.id)} />
@@ -35,7 +37,7 @@ export default function Home() {
             </ul>
           ) : (
             <div className="empty"><p>New activities are announced here first. Check back soon.</p></div>
-          )}
+          ))}
         </section>
 
         {partners.length > 0 && (
