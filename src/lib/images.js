@@ -1,10 +1,20 @@
-// All images from the "image" cell, separated by |
-export function getImages(activity) {
-  return String(activity.image || '').split('|').map((s) => s.trim()).filter(Boolean)
+function splitLinks(value) {
+  return String(value || '').split('|').map((s) => s.trim()).filter(Boolean)
 }
 
-// The image for the homepage card, chosen by the "cover" column:
-// a number (1, 2, 3…) picks from the image list, a link is used as-is, empty = first image
+export function getImages(activity) {
+  return splitLinks(activity.image)
+}
+
+export function getPhotos(activity) {
+  return splitLinks(activity.photos)
+}
+
+export function getAlbum(activity) {
+  const photos = getPhotos(activity)
+  return photos.length ? photos : getImages(activity)
+}
+
 export function getCover(activity) {
   const images = getImages(activity)
   const cover = String(activity.cover || '').trim()

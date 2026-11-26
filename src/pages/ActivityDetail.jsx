@@ -2,10 +2,11 @@ import { useParams, Link } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
 import SignUpBox from '../components/SignUpBox.jsx'
 import Gallery from '../components/Gallery.jsx'
-import { getImages } from '../lib/images.js'
+import PhotoGrid from '../components/PhotoGrid.jsx'
+import { getImages, getPhotos } from '../lib/images.js'
+import { parseDate, isPast } from '../lib/dates.js'
+import { findForm, spotsLabel } from '../lib/forms.js'
 
-// Full page for one activity: /activities/<activity id>
-// Shows the long "details" text and, if a form with the same id is open, the sign-up form.
 export default function ActivityDetail() {
   const { activityId } = useParams()
   const { data, loading, error } = useContent()
@@ -25,11 +26,11 @@ export default function ActivityDetail() {
     )
   }
 
-  const form = data.forms.find((f) => f.id === activity.id)
-  const d = new Date(activity.date)
-  const valid = !isNaN(d)
-
+  const form = findForm(data, activity.id)
+  const d = parseDate(activity.date)
+  const past = isPast(activity)
   const images = getImages(activity)
+  const photos = getPhotos(activity)
 
   return (
     <div className="container page">
@@ -37,14 +38,17 @@ export default function ActivityDetail() {
 
       <div className="detail">
         <article>
-          {activity.category && <span className="tag">{activity.category}</span>}
+          <div className="card-tags">
+            {activity.category && <span className="tag">{activity.category}</span>}
+            {past && <span className="tag tag-past">Past event</span>}
+          </div>
           <h1>{activity.title}</h1>
 
           <dl className="card-facts detail-facts">
             <div>
               <dt>When</dt>
               <dd>
-                {valid ? d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : activity.date}
+                {d ? d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : activity.date}
                 {activity.time && `, ${activity.time}`}
               </dd>
             </div>
@@ -64,16 +68,49 @@ export default function ActivityDetail() {
         </article>
 
         <aside>
-          <h2>Sign up</h2>
-          {form && form.open ? (
-            <SignUpBox form={form} />
-          ) : (
-            <div className="empty">
-              <p>{form ? 'Sign-ups for this activity have closed.' : 'No sign-up needed. Just show up!'}</p>
-            </div>
-          )}
+          <SignUpSide past={past} form={form} hasPhotos={photos.length > 0} />
         </aside>
       </div>
+
+      {photos.length > 0 && (
+        <section className="section">
+          <div className="section-head"><h2>Photos</h2></div>
+          <PhotoGrid images={photos} />
+        </section>
+      )}
     </div>
+  )
+}
+
+function SignUpSide({ past, form, hasPhotos }) {
+  if (past) {
+    return (
+      <div className="empty">
+        <p>This event has passed.{hasPhotos ? ' Scroll down for photos.' : ''}</p>
+        <Link to="/activities" className="btn btn-ghost">See upcoming activities</Link>
+      </div>
+    )
+  }
+
+  if (form?.open) {
+    const spots = spotsLabel(form)
+    return (
+      <>
+        <h2>Sign up</h2>
+        {spots && <p className="spots-line">{spots}</p>}
+        <SignUpBox form={form} />
+      </>
+    )
+  }
+
+  let message = 'No sign-up needed. Just show up!'
+  if (form?.full) message = 'Sorry, this sign-up is full.'
+  else if (form) message = 'Sign-ups for this activity have closed.'
+
+  return (
+    <>
+      <h2>Sign up</h2>
+      <div className="empty"><p>{message}</p></div>
+    </>
   )
 }

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
+import { spotsLabel } from '../lib/forms.js'
 
-// Lists every sign-up form that is marked "open" in the Content sheet.
 export default function SignUps() {
   const { data, loading, error } = useContent()
   const open = data?.forms?.filter((f) => f.open) ?? []
@@ -23,15 +23,19 @@ export default function SignUps() {
       )}
       {open.length > 0 && (
         <ul className="form-list">
-          {open.map((f) => (
-            <li className="form-item" key={f.id}>
-              <div>
-                <h2>{f.title}</h2>
-                <p>{f.description}</p>
-              </div>
-              <Link to={`/signup/${f.id}`} className="btn btn-primary">Sign up</Link>
-            </li>
-          ))}
+          {open.map((f) => {
+            const spots = spotsLabel(f)
+            return (
+              <li className="form-item" key={f.id}>
+                <div>
+                  <h2>{f.title}</h2>
+                  <p>{f.description}</p>
+                  {spots && <p className="spots-line">{spots}</p>}
+                </div>
+                <Link to={`/signup/${f.id}`} className="btn btn-primary">Sign up</Link>
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>

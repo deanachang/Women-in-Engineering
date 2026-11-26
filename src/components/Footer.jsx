@@ -21,10 +21,9 @@ export default function Footer() {
         <div>
           <h2>Get in touch</h2>
           <ul>
-            {/* TODO: replace with real links */}
-            <li><a href="t.y.chang@student.tue.nl">Email us</a></li>
-            <li><a href="https://www.instagram.com/wie.ieee.sbe/">Instagram</a></li>
-            <li><a href="https://www.linkedin.com/company/111343518">LinkedIn</a></li>
+            <li><a href="mailto:t.y.chang@student.tue.nl">Email us</a></li>
+            <li><a href="https://www.instagram.com/wie.ieee.sbe/" target="_blank" rel="noreferrer">Instagram</a></li>
+            <li><a href="https://www.linkedin.com/company/111343518" target="_blank" rel="noreferrer">LinkedIn</a></li>
           </ul>
         </div>
       </div>

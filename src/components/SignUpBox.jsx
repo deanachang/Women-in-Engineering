@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { submitSignup } from '../lib/sheets.js'
 
-// The sign-up form itself. Used on the sign-up page and on each activity page.
+const GENERIC_ERROR = "Your sign-up didn't go through. Check your connection and try again."
+
 export default function SignUpBox({ form }) {
   const [values, setValues] = useState({})
-  const [status, setStatus] = useState('idle') // idle | sending | done | error
+  const [status, setStatus] = useState('idle')
+  const [error, setError] = useState('')
 
   function update(name, value) {
     setValues((v) => ({ ...v, [name]: value }))
@@ -14,10 +16,13 @@ export default function SignUpBox({ form }) {
   async function handleSubmit(e) {
     e.preventDefault()
     setStatus('sending')
+    setError('')
     try {
       await submitSignup(form.id, values)
       setStatus('done')
-    } catch {
+    } catch (err) {
+      const msg = String(err?.message || '')
+      setError(/full|closed/i.test(msg) ? msg : GENERIC_ERROR)
       setStatus('error')
     }
   }
@@ -90,9 +95,7 @@ export default function SignUpBox({ form }) {
       <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
         {status === 'sending' ? 'Signing up…' : 'Sign up'}
       </button>
-      {status === 'error' && (
-        <p className="form-error">Your sign-up didn't go through. Check your connection and try again.</p>
-      )}
+      {status === 'error' && <p className="form-error">{error}</p>}
     </form>
   )
 }

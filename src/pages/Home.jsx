@@ -1,27 +1,23 @@
 import { Link } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
+import { splitActivities } from '../lib/dates.js'
+import { findForm } from '../lib/forms.js'
 import ActivityCard from '../components/ActivityCard.jsx'
 
 export default function Home() {
   const { data } = useContent()
-  const upcoming = data?.activities?.slice(0, 3) ?? []
+  const upcoming = splitActivities(data?.activities ?? []).upcoming.slice(0, 3)
   const partners = data?.partners ?? []
-  const openForms = new Set((data?.forms ?? []).filter((f) => f.open).map((f) => f.id))
 
   return (
     <>
-      {/* Hero: text on a plum band, circuit lines drawn on the right */}
       <section className="hero">
         <CircuitArt />
         <div className="container hero-inner">
           <h1>Women in Engineering</h1>
           <p className="hero-lead">
-            Women in Engineering is an association under IEEE in student branch Eindhoven. 
+            Women in Engineering is an association under IEEE in student branch Eindhoven.
           </p>
-          <div className="btn-row">
-            <Link to="/signup" className="btn btn-light">Sign up for an event</Link>
-            <Link to="/about" className="btn btn-outline-light">Meet the board</Link>
-          </div>
         </div>
       </section>
 
@@ -34,7 +30,7 @@ export default function Home() {
           {upcoming.length > 0 ? (
             <ul className="card-grid">
               {upcoming.map((a) => (
-                <ActivityCard key={a.id} activity={a} signupId={openForms.has(a.id) ? a.id : null} />
+                <ActivityCard key={a.id} activity={a} form={findForm(data, a.id)} />
               ))}
             </ul>
           ) : (
@@ -61,7 +57,6 @@ export default function Home() {
   )
 }
 
-// Decorative circuit traces, echoing the lines in the WiE logo
 function CircuitArt() {
   return (
     <svg className="hero-circuit" viewBox="0 0 520 420" fill="none" aria-hidden="true">

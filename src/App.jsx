@@ -3,6 +3,7 @@ import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
 import Activities from './pages/Activities.jsx'
 import ActivityDetail from './pages/ActivityDetail.jsx'
+import GalleryPage from './pages/GalleryPage.jsx'
 import SignUps from './pages/SignUps.jsx'
 import SignUpForm from './pages/SignUpForm.jsx'
 import About from './pages/About.jsx'
@@ -16,6 +17,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/activities" element={<Activities />} />
         <Route path="/activities/:activityId" element={<ActivityDetail />} />
+        <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/signup" element={<SignUps />} />
         <Route path="/signup/:formId" element={<SignUpForm />} />
         <Route path="/about" element={<About />} />

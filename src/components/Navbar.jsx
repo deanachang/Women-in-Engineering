@@ -3,10 +3,10 @@ import { NavLink, useLocation } from 'react-router-dom'
 import Brand from './Brand.jsx'
 import SearchBar from './SearchBar.jsx'
 
-// Edit this list to add/remove tabs.
 export const TABS = [
   { to: '/', label: 'Home' },
   { to: '/activities', label: 'Activities' },
+  { to: '/gallery', label: 'Gallery' },
   { to: '/signup', label: 'Sign up' },
   { to: '/about', label: 'About us' },
 ]
@@ -15,7 +15,6 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
 
-  // Close the mobile menu whenever the page changes
   useEffect(() => setOpen(false), [location.pathname])
 
   return (

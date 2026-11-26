@@ -1,9 +1,11 @@
 import { useContent } from '../lib/sheets.js'
+import { splitActivities } from '../lib/dates.js'
+import { findForm } from '../lib/forms.js'
 import ActivityCard from '../components/ActivityCard.jsx'
 
 export default function Activities() {
   const { data, loading, error } = useContent()
-  const openForms = new Set((data?.forms ?? []).filter((f) => f.open).map((f) => f.id))
+  const { upcoming, past } = splitActivities(data?.activities ?? [])
 
   return (
     <div className="container page">
@@ -14,16 +16,33 @@ export default function Activities() {
 
       {loading && <p className="muted">Loading activities…</p>}
       {error && <p className="form-error">Activities couldn't load. Refresh the page to try again.</p>}
+
       {data && (
-        data.activities.length > 0 ? (
-          <ul className="card-grid">
-            {data.activities.map((a) => (
-              <ActivityCard key={a.id} activity={a} signupId={openForms.has(a.id) ? a.id : null} />
-            ))}
-          </ul>
-        ) : (
-          <div className="empty"><p>No activities planned yet. Follow us on Instagram to hear first.</p></div>
-        )
+        <>
+          <section className="section">
+            <div className="section-head"><h2>Upcoming</h2></div>
+            {upcoming.length > 0 ? (
+              <ul className="card-grid">
+                {upcoming.map((a) => (
+                  <ActivityCard key={a.id} activity={a} form={findForm(data, a.id)} />
+                ))}
+              </ul>
+            ) : (
+              <div className="empty"><p>No activities planned yet. Follow us on Instagram to hear first.</p></div>
+            )}
+          </section>
+
+          {past.length > 0 && (
+            <section className="section">
+              <div className="section-head"><h2>Past events</h2></div>
+              <ul className="card-grid">
+                {past.map((a) => (
+                  <ActivityCard key={a.id} activity={a} past />
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
       )}
     </div>
   )
