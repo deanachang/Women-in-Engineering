@@ -78,7 +78,7 @@ export function buildAlbums(data) {
         const id = a.id || slugify(a.title)
         const photos = photoRows
           .filter((p) => p.album === id || slugify(p.album) === id || p.album === a.title)
-          .map((p, j) => ({ image: toImageUrl(p.image), note: p.note, by: p.by, color: colorFor(p.color, i + j + 1) }))
+          .map((p, j) => ({ image: toImageUrl(p.image), note: p.note, by: p.by, size: String(p.size || '').toLowerCase(), color: colorFor(p.color, i + j + 1) }))
         return {
           id,
           title: a.title || id,
@@ -89,6 +89,7 @@ export function buildAlbums(data) {
           color: colorFor(a.color, i),
           coverStyle: coverFor(a.color, colorFor(a.color, i)),
           cover: toImageUrl(a.cover) || photos.find((p) => p.image)?.image || '',
+          coverSet: Boolean(a.cover),
           share: shareLink(a.share),
           photos,
         }
@@ -98,7 +99,11 @@ export function buildAlbums(data) {
 
   return splitActivities(data?.activities ?? []).past
     .map((act, i) => {
-      const photos = getAlbum(act).map((src, j) => ({ image: toImageUrl(src), note: '', by: '', color: colorFor('', i + j + 1) }))
+      const actId = act.id || slugify(act.title)
+      const own = photoRows
+        .filter((p) => p.album === actId || slugify(p.album) === slugify(act.title))
+        .map((p, j) => ({ image: toImageUrl(p.image), note: p.note, by: p.by, size: String(p.size || '').toLowerCase(), color: colorFor(p.color, i + j + 1) }))
+      const photos = own.length ? own : getAlbum(act).map((src, j) => ({ image: toImageUrl(src), note: '', by: '', color: colorFor('', i + j + 1) }))
       return {
         id: act.id || slugify(act.title),
         title: act.title,

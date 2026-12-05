@@ -10,7 +10,7 @@ export default function GalleryPage() {
     <div className="container page">
       <header className="page-head">
         <h1>Gallery</h1>
-        <p>Every event gets its own album. Open one to flip through the photos, notes and stories from that day.</p>
+        <p>Women in Engineering is a community for girls who are passionate about engineering. Thanks for joining our events and come get a glimpse of our memories together!</p>
       </header>
 
       {loading && <p className="muted">Loading albums…</p>}
