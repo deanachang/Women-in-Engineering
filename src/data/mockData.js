@@ -42,6 +42,20 @@ export const mockData = {
   partners: [
     // { name: 'Company name', logo: 'https://…/logo.png', url: 'https://…' },
   ],
+  albums: [
+    { id: 'welcome-drinks', title: 'Welcome Drinks', date: '2026-11-20', location: 'Atlas', intro: 'Our very first drinks of the year! So many new faces, thank you all for coming.', by: 'the WiE board', color: 'lilac', cover: '', share: 'welcome-drinks' },
+    { id: 'soldering-workshop', title: 'Soldering Workshop', date: '2026-10-08', location: 'Innovation Space', intro: 'Nobody burned their fingers (almost).', by: 'Deana', color: 'yellow', cover: '', share: '' },
+  ],
+  photos: [
+    { album: 'welcome-drinks', image: 'https://picsum.photos/seed/wie1/800/1000', note: 'The moment we ran out of bitterballen in 10 minutes', by: 'Anna', color: 'yellow' },
+    { album: 'welcome-drinks', image: 'https://picsum.photos/seed/wie2/800/800', note: 'Met my future lab partner here!', by: 'Sofia, 1st year EE', color: 'pink' },
+    { album: 'welcome-drinks', image: 'https://picsum.photos/seed/wie3/800/600', note: '', by: '', color: '' },
+    { album: 'welcome-drinks', image: 'https://picsum.photos/seed/wie4/800/1000', note: 'Board photo, attempt number 7', by: 'Deana', color: 'mint' },
+    { album: 'welcome-drinks', image: '', note: 'Around 60 people showed up, way more than we planned for. Next time we order double the snacks and book the bigger room.', by: 'Anna', color: '' },
+    { album: 'soldering-workshop', image: '', note: 'Everyone built a small blinking circuit. Big thanks to the volunteers who helped at every table!', by: 'Deana', color: '' },
+    { album: 'soldering-workshop', image: 'https://picsum.photos/seed/wie5/800/1000', note: 'First blinking LED of the night', by: 'Lotte', color: 'blue' },
+    { album: 'soldering-workshop', image: 'https://picsum.photos/seed/wie6/800/800', note: 'Thank you Innovation Space for hosting us', by: 'the WiE board', color: 'peach' },
+  ],
   forms: [
     {
       id: 'welcome-drinks',

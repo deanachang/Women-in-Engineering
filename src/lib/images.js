@@ -22,3 +22,9 @@ export function getCover(activity) {
   if (/^\d+$/.test(cover)) return images[Number(cover) - 1] || images[0]
   return cover
 }
+
+export function toImageUrl(link) {
+  const s = String(link || '').trim()
+  const m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/)
+  return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1600` : s
+}

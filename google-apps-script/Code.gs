@@ -7,6 +7,8 @@ function doGet() {
     activities: readTab(ss, 'Activities'),
     board: readTab(ss, 'Board'),
     partners: readTab(ss, 'Partners'),
+    albums: readTab(ss, 'Albums'),
+    photos: readTab(ss, 'Photos'),
     forms: readTab(ss, 'Forms').map(function (f) {
       const max = parseMax(f.max);
       let count = 0;
