@@ -344,7 +344,17 @@ main { min-height: 70vh; }
 }
 .member h3 { margin-bottom: 0.15rem; }
 .member-role { color: var(--plum-700); font-weight: 600; margin-bottom: 0.5rem; }
-.member p:last-child { color: var(--muted); font-size: 0.98rem; }
+.member p:last-of-type { color: var(--muted); font-size: 0.98rem; }
+.member-links { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.member-links a {
+  --flap: #fff;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1.5px solid var(--line); color: var(--plum-700); background: #fff;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, translate 0.2s;
+}
+.member-links a:hover { --flap: var(--plum-700); background: var(--plum-700); border-color: var(--plum-700); color: #fff; translate: 0 -2px; }
+.member-links svg { width: 20px; height: 20px; display: block; }
+.member-links .flap { stroke: var(--flap); transition: stroke 0.2s; }
 
 .form-list { display: grid; gap: 1rem; list-style: none; margin: 0; padding: 0; }
 .form-item {
