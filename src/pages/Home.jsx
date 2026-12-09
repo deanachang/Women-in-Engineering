@@ -4,6 +4,7 @@ import { useContent } from '../lib/sheets.js'
 import { splitActivities } from '../lib/dates.js'
 import { findForm } from '../lib/forms.js'
 import ActivityCard from '../components/ActivityCard.jsx'
+import { slugify } from '../lib/albums.js'
 
 export default function Home() {
   const { data, loading, error } = useContent()
@@ -52,11 +53,11 @@ export default function Home() {
         </section>
 
         {partners.length > 0 && (
-          <section className="section">
+          <section className="section" id="partners">
             <div className="section-head"><h2>Our partners</h2></div>
             <ul className="partners">
               {partners.map((p) => (
-                <li key={p.name}>
+                <li key={p.name} id={`partner-${slugify(p.name)}`}>
                   <a href={p.url} target="_blank" rel="noreferrer" title={p.name}>
                     {p.logo ? <img src={p.logo} alt={p.name} /> : p.name}
                   </a>

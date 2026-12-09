@@ -1,4 +1,5 @@
 import { useContent } from '../lib/sheets.js'
+import { slugify } from '../lib/albums.js'
 
 function initials(name) {
   return name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()
@@ -25,7 +26,7 @@ export default function About() {
         {data && (
           <ul className="board-grid">
             {data.board.map((m) => (
-              <li className="member" key={m.id}>
+              <li className="member" key={m.id} id={`member-${m.id || slugify(m.name)}`}>
                 {m.photo
                   ? <img className="member-photo" src={m.photo} alt={m.name} />
                   : <div className="member-photo" aria-hidden="true">{initials(m.name)}</div>}

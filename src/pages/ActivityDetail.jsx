@@ -62,7 +62,7 @@ export default function ActivityDetail() {
 
           <Gallery images={images} />
 
-          <div className="detail-text">
+          <div className="detail-text" id="details">
             {activity.details || activity.description}
           </div>
         </article>

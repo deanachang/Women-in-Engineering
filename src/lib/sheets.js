@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { mockData } from '../data/mockData.js'
+import { isOver } from './dates.js'
 
 const API_URL = import.meta.env.VITE_SHEETS_API_URL
 
@@ -9,12 +10,12 @@ let cache = null
 export async function fetchContent() {
   if (cache) return cache
   if (!API_URL) {
-    cache = mockData
+    cache = closeFinished(mockData)
     return cache
   }
   const res = await fetch(API_URL)
   if (!res.ok) throw new Error(`Could not load content (${res.status})`)
-  cache = await res.json()
+  cache = closeFinished(await res.json())
   return cache
 }
 
@@ -47,4 +48,12 @@ export async function submitSignup(formId, values) {
   const json = await res.json()
   if (!json.ok) throw new Error(json.error || 'Submission failed')
   return json
+}
+function closeFinished(data) {
+  const activities = data?.activities ?? []
+  const forms = (data?.forms ?? []).map((f) => {
+    const activity = activities.find((a) => a.id === f.id)
+    return activity && isOver(activity) ? { ...f, open: false, ended: true } : f
+  })
+  return { ...data, forms }
 }

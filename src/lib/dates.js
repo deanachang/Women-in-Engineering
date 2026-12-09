@@ -47,3 +47,22 @@ export function splitActivities(list) {
   past.sort((a, b) => time(b) - time(a))
   return { upcoming, past }
 }
+
+export function eventEnd(activity) {
+  const d = parseDate(activity?.date)
+  if (!d) return null
+  const times = String(activity?.time || '').match(/\d{1,2}[:.]\d{2}/g)
+  const end = new Date(d)
+  if (times && times.length) {
+    const [h, m] = times[times.length - 1].split(/[:.]/).map(Number)
+    end.setHours(h, m, 0, 0)
+  } else {
+    end.setDate(end.getDate() + 1)
+  }
+  return end
+}
+
+export function isOver(activity, now = new Date()) {
+  const end = eventEnd(activity)
+  return end ? end <= now : false
+}

@@ -62,7 +62,7 @@ export default function AlbumPage() {
 
       <ul className="apple-grid">
         {photos.map((p, i) => (
-          <li key={i} className={i % 10 === 0 && photos.length > 4 ? 'is-feature' : ''}>
+          <li key={i} id={`photo-${i}`} className={i % 10 === 0 && photos.length > 4 ? 'is-feature' : ''}>
             <button type="button" onClick={(e) => openAt(i, e)} aria-label={`Open photo ${i + 1} of ${photos.length}`}>
               <img src={p.image} alt="" loading="lazy" />
             </button>

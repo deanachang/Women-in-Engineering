@@ -366,8 +366,9 @@ main { min-height: 70vh; }
 .form-item .spots-line { margin-top: 0.5rem; color: var(--plum-700); }
 @media (max-width: 640px) { .form-item { grid-template-columns: 1fr; } }
 
-.empty { padding: 2.5rem; text-align: left; border: 1.5px dashed var(--lilac-300); border-radius: var(--radius-md); color: var(--muted); }
-.empty p { margin: 0 auto 1rem; }
+.empty { padding: 2.5rem; text-align: center; border: 1.5px dashed var(--lilac-300); border-radius: var(--radius-md); color: var(--muted); }
+.empty p { margin: 0 auto 1rem; text-align: center; }
+.empty p:last-child { margin-bottom: 0; }
 
 .form-layout { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(32px, 6vw, 80px); align-items: start; }
 .form-layout .back { display: inline-block; margin-bottom: 1.5rem; font-weight: 600; }
@@ -974,3 +975,16 @@ button.polaroid:hover { rotate: 0deg; translate: 0 -3px; z-index: 3; box-shadow:
 }
 
 body, p, li, dd, figcaption, blockquote { text-align: left; text-justify: none; hyphens: manual; }
+
+.results li { align-items: flex-start; }
+.result-body { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.result-snippet { margin: 0; color: var(--muted); font-size: 0.98rem; line-height: 1.5; }
+.results mark {
+  background: #ead9f5; color: var(--plum-900, #2a0d35);
+  padding: 0 0.15em; border-radius: 4px; font-weight: 700;
+}
+.search-flash { animation: search-flash 2.4s ease; border-radius: 14px; }
+@keyframes search-flash {
+  0%, 35% { box-shadow: 0 0 0 4px #d9bff0, 0 0 0 10px rgba(217, 191, 240, 0.35); background-color: rgba(234, 217, 245, 0.45); }
+  100% { box-shadow: 0 0 0 0 transparent; background-color: transparent; }
+}
