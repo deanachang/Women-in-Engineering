@@ -21,7 +21,7 @@ function doGet() {
         id: f.id,
         title: f.title,
         description: f.description,
-        open: String(f.open).toUpperCase() === 'TRUE' && !full,
+        open: String(f.open).toUpperCase() === 'TRUE',
         full: full,
         spotsLeft: max === null ? null : Math.max(max - count, 0),
         fields: parseFields(f.fields),
@@ -46,9 +46,7 @@ function doPost(e) {
 
     const responses = SpreadsheetApp.openById(RESPONSES_SHEET_ID);
     const max = parseMax(form.max);
-    if (max !== null && countSignups(responses, formId) >= max) {
-      return json({ ok: false, error: 'Sorry, this sign-up is full.' });
-    }
+    const waitlist = max !== null && countSignups(responses, formId) >= max;
 
     const fields = parseFields(form.fields);
     let sheet = responses.getSheetByName(formId);
@@ -57,12 +55,19 @@ function doPost(e) {
       sheet.appendRow(['Timestamp'].concat(fields.map(function (f) { return f.name; })));
     }
 
-    const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    let headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+    if (headers.indexOf('Status') === -1) {
+      sheet.getRange(1, headers.length + 1).setValue('Status');
+      headers = headers.concat('Status');
+    }
     const row = headers.map(function (h) {
-      return h === 'Timestamp' ? new Date() : (values[h] !== undefined ? String(values[h]) : '');
+      if (h === 'Timestamp') return new Date();
+      if (h === 'Status') return waitlist ? 'Waitlist' : 'Registered';
+      return values[h] !== undefined ? String(values[h]) : '';
     });
+    const position = waitlist ? countWaitlist(sheet) + 1 : null;
     sheet.appendRow(row);
-    return json({ ok: true });
+    return json({ ok: true, waitlist: waitlist, position: position });
   } catch (err) {
     return json({ ok: false, error: String(err) });
   } finally {
@@ -78,11 +83,18 @@ function parseMax(value) {
 function countSignups(responses, formId) {
   const sheet = responses.getSheetByName(String(formId));
   if (!sheet || sheet.getLastRow() < 2) return 0;
-  return sheet
-    .getRange(2, 1, sheet.getLastRow() - 1, Math.max(sheet.getLastColumn(), 1))
-    .getDisplayValues()
-    .filter(function (r) { return r.join('').trim() !== ''; })
-    .length;
+  const rows = sheet.getDataRange().getDisplayValues();
+  const statusCol = rows.shift().indexOf('Status');
+  return rows.filter(function (r) {
+    return r.join('').trim() !== '' && (statusCol === -1 || r[statusCol] !== 'Waitlist');
+  }).length;
+}
+
+function countWaitlist(sheet) {
+  const rows = sheet.getDataRange().getDisplayValues();
+  const statusCol = rows.shift().indexOf('Status');
+  if (statusCol === -1) return 0;
+  return rows.filter(function (r) { return r[statusCol] === 'Waitlist'; }).length;
 }
 
 function readTab(ss, name) {

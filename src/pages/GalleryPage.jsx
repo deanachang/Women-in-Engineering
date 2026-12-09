@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
-import { buildAlbums, formatDate } from '../lib/albums.js'
+import { buildAlbums } from '../lib/albums.js'
+import AlbumTile from '../components/AlbumTile.jsx'
 
 export default function GalleryPage() {
   const { data, loading, error } = useContent()
@@ -17,31 +18,12 @@ export default function GalleryPage() {
       {error && <p className="form-error">The gallery couldn't load. Refresh the page to try again.</p>}
       {data && albums.length === 0 && <div className="empty"><p>Our first albums are on their way.</p></div>}
 
-      <ul className="album-grid">
-        {albums.map((album) => {
-          const count = album.photos.length
-          return (
-            <li key={album.id}>
-              <Link
-                to={`/gallery/${album.id}`}
-                className={`photobook${album.coverStyle.light ? ' photobook-light' : ''}`}
-                style={{ '--cover-bg': album.coverStyle.bg }}
-                aria-label={`Open the ${album.title} album`}
-              >
-                <span className="photobook-pages" aria-hidden="true" />
-                <span className="photobook-cover">
-                  <span className="photobook-plain" />
-                  <span className="photobook-spine" aria-hidden="true" />
-                  <span className="photobook-title">
-                    <strong>{album.title}</strong>
-                    {album.date && <span>{formatDate(album.date)}</span>}
-                  </span>
-                </span>
-              </Link>
-              <p className="photobook-caption">{count} {count === 1 ? 'memory' : 'memories'}</p>
-            </li>
-          )
-        })}
+      <ul className="album-tiles">
+        {albums.map((album, i) => (
+          <li key={album.id}>
+            <AlbumTile album={album} offset={(i % 4) * 600} />
+          </li>
+        ))}
       </ul>
     </div>
   )

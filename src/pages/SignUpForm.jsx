@@ -23,8 +23,7 @@ export default function SignUpForm() {
 function Content({ form, activity }) {
   if (!form || !form.open) {
     let message = "This sign-up doesn't exist."
-    if (form?.full) message = 'Sorry, this sign-up is full.'
-    else if (form) message = 'This sign-up has closed.'
+    if (form) message = 'This sign-up has closed.'
 
     return (
       <div className="empty">
@@ -44,7 +43,9 @@ function Content({ form, activity }) {
         {description && <p className="muted detail-text">{description}</p>}
         {form.spotsLeft !== null && form.spotsLeft !== undefined && (
           <p className="muted">
-            {form.spotsLeft} {form.spotsLeft === 1 ? 'spot' : 'spots'} left
+            {form.full
+              ? 'This event is full. You can still sign up for the waitlist.'
+              : `${form.spotsLeft} ${form.spotsLeft === 1 ? 'spot' : 'spots'} left`}
           </p>
         )}
         {activity && <Link to={`/activities/${activity.id}`}>More about this activity</Link>}

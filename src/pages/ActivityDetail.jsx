@@ -104,8 +104,7 @@ function SignUpSide({ past, form, hasPhotos }) {
   }
 
   let message = 'No sign-up needed. Just show up!'
-  if (form?.full) message = 'Sorry, this sign-up is full.'
-  else if (form) message = 'Sign-ups for this activity have closed.'
+  if (form) message = 'Sign-ups for this activity have closed.'
 
   return (
     <>

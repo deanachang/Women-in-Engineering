@@ -8,6 +8,7 @@ export default function SignUpBox({ form }) {
   const [values, setValues] = useState({})
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
+  const [waitlistPos, setWaitlistPos] = useState(null)
 
   function update(name, value) {
     setValues((v) => ({ ...v, [name]: value }))
@@ -18,7 +19,8 @@ export default function SignUpBox({ form }) {
     setStatus('sending')
     setError('')
     try {
-      await submitSignup(form.id, values)
+      const result = await submitSignup(form.id, values)
+      if (result?.waitlist) setWaitlistPos(result.position)
       setStatus('done')
     } catch (err) {
       const msg = String(err?.message || '')
@@ -33,8 +35,12 @@ export default function SignUpBox({ form }) {
         <div className="success-ring" aria-hidden="true">
           <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
         </div>
-        <h2>You're signed up</h2>
-        <p>We've saved your spot.</p>
+        <h2>{waitlistPos ? "You're on the waitlist" : "You're signed up"}</h2>
+        <p>
+          {waitlistPos
+            ? `This event is full, so you're number ${waitlistPos} on the waitlist. We'll email you if a spot opens up.`
+            : "We've saved your spot."}
+        </p>
         <Link to="/activities" className="btn btn-ghost">Back to activities</Link>
       </div>
     )
@@ -93,7 +99,7 @@ export default function SignUpBox({ form }) {
         )
       })}
       <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
-        {status === 'sending' ? 'Signing up…' : 'Sign up'}
+        {status === 'sending' ? 'Signing up…' : form.full ? 'Join waitlist' : 'Sign up'}
       </button>
       {status === 'error' && <p className="form-error">{error}</p>}
     </form>
