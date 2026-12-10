@@ -5,8 +5,10 @@ import { splitActivities } from '../lib/dates.js'
 import { findForm } from '../lib/forms.js'
 import ActivityCard from '../components/ActivityCard.jsx'
 import { slugify } from '../lib/albums.js'
+import { usePageTitle } from '../lib/title.js'
 
 export default function Home() {
+  usePageTitle(null)
   const { data, loading, error } = useContent()
   const upcoming = splitActivities(data?.activities ?? []).upcoming.slice(0, 3)
   const partners = data?.partners ?? []

@@ -11,6 +11,15 @@
       rel="stylesheet"
     />
     <title>Women in Engineering | TU/e</title>
+    <script>
+      try {
+        var t = localStorage.getItem('theme')
+        if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.setAttribute('data-theme', t)
+        var v = localStorage.getItem('vision')
+        if (v) document.documentElement.setAttribute('data-vision', v)
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

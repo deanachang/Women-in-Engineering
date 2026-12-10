@@ -2,8 +2,10 @@ import { Link } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
 import { buildAlbums } from '../lib/albums.js'
 import AlbumTile from '../components/AlbumTile.jsx'
+import { usePageTitle } from '../lib/title.js'
 
 export default function GalleryPage() {
+  usePageTitle('Gallery')
   const { data, loading, error } = useContent()
   const albums = data ? buildAlbums(data) : []
 

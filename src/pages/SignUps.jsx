@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
 import { spotsLabel } from '../lib/forms.js'
+import { usePageTitle } from '../lib/title.js'
 
 export default function SignUps() {
+  usePageTitle('Sign up')
   const { data, loading, error } = useContent()
   const open = data?.forms?.filter((f) => f.open) ?? []
 

@@ -6,10 +6,12 @@ import PhotoGrid from '../components/PhotoGrid.jsx'
 import { getImages, getPhotos } from '../lib/images.js'
 import { parseDate, isPast } from '../lib/dates.js'
 import { findForm, spotsLabel } from '../lib/forms.js'
+import { usePageTitle } from '../lib/title.js'
 
 export default function ActivityDetail() {
   const { activityId } = useParams()
   const { data, loading, error } = useContent()
+  usePageTitle(data?.activities?.find((a) => a.id === activityId)?.title || 'Activities')
 
   if (loading) return <div className="container page"><p className="muted">Loading…</p></div>
   if (error) return <div className="container page"><p className="form-error">This activity couldn't load. Refresh the page to try again.</p></div>

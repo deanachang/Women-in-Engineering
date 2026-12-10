@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
 import { buildAlbums, slugify } from '../lib/albums.js'
+import { usePageTitle } from '../lib/title.js'
 
 const PAGES = [
   { title: 'Home', to: '/', text: 'Women in Engineering is an association under IEEE in student branch Eindhoven.' },
@@ -51,6 +52,7 @@ export default function Search() {
   const [params] = useSearchParams()
   const raw = (params.get('q') || '').trim()
   const { data, loading } = useContent()
+  usePageTitle(raw ? `Search results for “${raw}”` : 'Search')
 
   if (loading) return <div className="container page"><p className="muted">Searching…</p></div>
 

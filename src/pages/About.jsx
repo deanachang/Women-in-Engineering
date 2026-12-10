@@ -1,11 +1,13 @@
 import { useContent } from '../lib/sheets.js'
 import { slugify } from '../lib/albums.js'
+import { usePageTitle } from '../lib/title.js'
 
 function initials(name) {
   return name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase()
 }
 
 export default function About() {
+  usePageTitle('About us')
   const { data, loading, error } = useContent()
 
   return (
@@ -27,9 +29,11 @@ export default function About() {
           <ul className="board-grid">
             {data.board.map((m) => (
               <li className="member" key={m.id} id={`member-${m.id || slugify(m.name)}`}>
-                {m.photo
-                  ? <img className="member-photo" src={m.photo} alt={m.name} />
-                  : <div className="member-photo" aria-hidden="true">{initials(m.name)}</div>}
+                <div className="member-frame">
+                  {m.photo
+                    ? <img className="member-photo" src={m.photo} alt={m.name} />
+                    : <div className="member-photo" aria-hidden="true">{initials(m.name)}</div>}
+                </div>
                 <h3>{m.name}</h3>
                 <p className="member-role">{m.role}</p>
                 <p>{m.bio}</p>

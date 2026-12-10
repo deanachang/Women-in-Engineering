@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
 import { buildAlbums, formatDate } from '../lib/albums.js'
+import { usePageTitle } from '../lib/title.js'
 
 export default function AlbumPage() {
   const { albumId } = useParams()
@@ -11,6 +12,7 @@ export default function AlbumPage() {
 
   const album = data ? buildAlbums(data).find((a) => a.id === albumId) : null
   const photos = album ? album.photos.filter((p) => p.image) : []
+  usePageTitle(album ? `${album.title} album` : 'Gallery')
 
   function openAt(i, e) {
     const r = e.currentTarget.getBoundingClientRect()

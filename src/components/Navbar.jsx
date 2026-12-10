@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import Brand from './Brand.jsx'
 import SearchBar from './SearchBar.jsx'
+import ThemeToggle from './ThemeToggle.jsx'
+import VisionMenu from './VisionMenu.jsx'
 
 export const TABS = [
   { to: '/', label: 'Home' },
@@ -42,6 +44,10 @@ export default function Navbar() {
             </ul>
           </nav>
           <SearchBar />
+        </div>
+        <div className="navbar-tools">
+          <VisionMenu />
+          <ThemeToggle />
         </div>
       </div>
     </header>

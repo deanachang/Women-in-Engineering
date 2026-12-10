@@ -1,10 +1,12 @@
 import { useParams, Link } from 'react-router-dom'
 import { useContent } from '../lib/sheets.js'
 import SignUpBox from '../components/SignUpBox.jsx'
+import { usePageTitle } from '../lib/title.js'
 
 export default function SignUpForm() {
   const { formId } = useParams()
   const { data, loading, error } = useContent()
+  usePageTitle(data?.forms?.find((f) => f.id === formId)?.title ? `Sign up for ${data.forms.find((f) => f.id === formId).title}` : 'Sign up')
 
   return (
     <div className="container page">
